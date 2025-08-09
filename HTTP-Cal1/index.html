@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTTP Connection Calculator</title>
+    <link rel="icon" href="https://i.ibb.co.com/WWhpX3n6/2.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+</head>
+
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col items-center py-10 px-4">
+
+    <h1 class="text-3xl font-bold mb-6 text-center">HTTP Connection Calculator</h1>
+
+    <div class="bg-gray-800 rounded-xl shadow-xl p-6 w-full max-w-2xl space-y-6">
+
+        <!-- Input Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block font-semibold mb-1">Number of Objects (n)</label>
+                <input id="numFiles" type="number" min="1" value="0"
+                    class="w-full border border-gray-600 rounded p-2 bg-gray-700 text-gray-100" />
+            </div>
+            <div>
+                <label class="block font-semibold mb-1">RTT (in ms)</label>
+                <input id="rtt" type="number" min="0.1" step="0.1" value="0"
+                    class="w-full border border-gray-600 rounded p-2 bg-gray-700 text-gray-100" />
+            </div>
+            <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1">File Transmission Time (in ms, optional)</label>
+                <input id="transmissionTime" type="number" min="0" step="0.1" value="0"
+                    class="w-full border border-gray-600 rounded p-2 bg-gray-700 text-gray-100" />
+            </div>
+        </div>
+
+        <!-- Toggle -->
+        <div class="flex items-center space-x-3">
+            <input id="includeTransmission" type="checkbox" class="h-4 w-4 text-blue-500" />
+            <label for="includeTransmission" class="text-sm">Include File Transmission Time in Calculation</label>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="space-y-4 text-sm sm:text-base">
+            <div class="p-4 bg-blue-900 rounded border border-blue-600">
+                <strong>Non-Persistent HTTP:</strong> <span id="nonPersistentTime">–</span> ms
+                <div class="text-xs text-gray-400 mt-1">Formula: (n + 1) × (2 × RTT + T)</div>
+            </div>
+            <div class="p-4 bg-green-900 rounded border border-green-600">
+                <strong>Persistent HTTP:</strong> <span id="persistentTime">–</span> ms
+                <div class="text-xs text-gray-400 mt-1">Formula: RTT + (n + 1) × (RTT + T)</div>
+            </div>
+            <div class="p-4 bg-yellow-900 rounded border border-yellow-600">
+                <strong>Time Saved:</strong> <span id="timeSaved">–</span> ms
+                <div class="text-xs text-gray-400 mt-1">Formula: Non-Persistent - Persistent </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const numFiles = document.getElementById('numFiles');
+        const rtt = document.getElementById('rtt');
+        const transmissionTime = document.getElementById('transmissionTime');
+        const includeTransmission = document.getElementById('includeTransmission');
+
+        const nonPersistentTimeEl = document.getElementById('nonPersistentTime');
+        const persistentTimeEl = document.getElementById('persistentTime');
+        const timeSavedEl = document.getElementById('timeSaved');
+
+        function calculate() {
+            const n = parseInt(numFiles.value) || 0;
+            const rttVal = parseFloat(rtt.value) || 0;
+            const t = includeTransmission.checked ? (parseFloat(transmissionTime.value) || 0) : 0;
+
+            const nonPersistent = (n + 1) * (2 * rttVal + t);
+            const persistent = rttVal + (n + 1) * (rttVal + t);
+            const saved = nonPersistent - persistent;
+
+            nonPersistentTimeEl.textContent = nonPersistent.toFixed(2);
+            persistentTimeEl.textContent = persistent.toFixed(2);
+            timeSavedEl.textContent = saved.toFixed(2);
+        }
+
+        [numFiles, rtt, transmissionTime, includeTransmission].forEach(el => {
+            el.addEventListener('input', calculate);
+            el.addEventListener('change', calculate);
+        });
+    </script>
+
+    <script>
+        document.addEventListener("contextmenu", e => e.preventDefault());
+        document.onkeydown = function (e) {
+            if (e.keyCode == 123 || // F12
+                (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) ||
+                (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) ||
+                (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0))) {
+                return false;
+            }
+        }
+    </script>
+</body>
+
+</html>
